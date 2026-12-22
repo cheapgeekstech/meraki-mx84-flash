@@ -8,7 +8,8 @@ BUILD_DIR="$WORK/build"
 mkdir -p "$WORK" "$BACKUP_DIR" "$BUILD_DIR"
 
 # Programmer used by flashrom. CH341A by default; override e.g.
-#   PROGRAMMER="linux_spi:dev=/dev/spidev0.0,spispeed=4000"   (Raspberry Pi)
+#   PROGRAMMER="serprog:dev=/dev/ttyACM0:115200,spispeed=2M"  (Raspberry Pi Pico, see docs/pico.md)
+#   PROGRAMMER="linux_spi:dev=/dev/spidev0.0,spispeed=4000"     (Raspberry Pi)
 PROGRAMMER="${PROGRAMMER:-ch341a_spi}"
 # If flashrom finds several matching chip definitions, set CHIP to one of them.
 CHIP="${CHIP:-}"

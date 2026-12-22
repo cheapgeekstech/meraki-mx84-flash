@@ -1,0 +1,51 @@
+# Builds the Raspberry Pi Pico firmware this kit uses and publishes it as the
+# "pico-firmware" release, so you only have to download a .uf2 file.
+#   pico-serprog.uf2         -> Pico becomes an SPI flash programmer (flashrom "serprog")
+#   debugprobe_on_pico.uf2   -> Pico becomes a USB serial console adapter (official Raspberry Pi firmware)
+name: Build Pico firmware
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pico-firmware.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            libstdc++-arm-none-eabi-newlib build-essential python3
+      - name: Get Pico SDK 1.5.1
+        run: |
+          git clone --depth 1 -b 1.5.1 https://github.com/raspberrypi/pico-sdk "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1
+      - name: Build pico-serprog
+        run: |
+          git clone https://github.com/stacksmashing/pico-serprog "$RUNNER_TEMP/serprog"
+          echo "SERPROG_COMMIT=$(git -C "$RUNNER_TEMP/serprog" rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          cmake -S "$RUNNER_TEMP/serprog" -B "$RUNNER_TEMP/serprog/build" \
+            -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" -DPICO_BOARD=pico
+          cmake --build "$RUNNER_TEMP/serprog/build" -j"$(nproc)"
+          mkdir -p out
+          cp "$RUNNER_TEMP/serprog/build/pico_serprog.uf2" out/pico-serprog.uf2
+      - name: Fetch official debugprobe firmware
+        run: |
+          gh release download --repo raspberrypi/debugprobe --pattern 'debugprobe_on_pico.uf2' --dir out
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish release
+        run: |
+          (cd out && sha256sum *.uf2 > SHA256SUMS)
+          notes="pico-serprog @ ${SERPROG_COMMIT} (Pico SDK 1.5.1) and the official Raspberry Pi debugprobe_on_pico.uf2. For an original Raspberry Pi Pico / Pico H (RP2040). See docs/pico.md."
+          if gh release view pico-firmware >/dev/null 2>&1; then
+            gh release upload pico-firmware out/* --clobber
+            gh release edit pico-firmware --notes "$notes"
+          else
+            gh release create pico-firmware out/* --title "Pico firmware" --notes "$notes"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -19,9 +19,11 @@ Facts below are taken from Meraki's published MX84 coreboot source
 | Serial console | **COM2 / I/O 0x2F8, 115200 8N1** → `ttyS1` in Linux, `uart1` in FreeBSD |
 
 ## What you need
-- An SPI programmer: **CH341A** (if it's a black one, use a 3.3 V-fixed board) and a **SOIC8 clip**,
+- An SPI programmer. **Cheapest: two Raspberry Pi Pico H boards (~$10 total) plus a soldering iron.**
+  See **[docs/pico.md](docs/pico.md)** for the shopping list, firmware and wiring.
+  Alternatives: a **CH341A** (if it's a black one, use a 3.3 V-fixed board) with a **SOIC8 clip**,
   or a Raspberry Pi with `linux_spi`
-- A 3.3 V USB-TTL serial adapter (some adapters are flaky on Meraki boards; FTDI/CP2102 are the safe picks)
+- A 3.3 V serial adapter: the second Pico (see docs/pico.md), or an FTDI/CP2102 USB-TTL adapter
 - A Linux PC (Debian/Ubuntu) and a USB stick
 
 ## Steps
@@ -40,7 +42,7 @@ Facts below are taken from Meraki's published MX84 coreboot source
 5. `./03-patch-rom.sh` builds `work/mx84-seabios.rom` from *your* dump. It aborts if
    anything outside the top 2 MiB would change.
 6. `./04-flash.sh` writes the image and verifies it.
-7. Connect serial: `picocom -b 115200 /dev/ttyUSB0`, then power on. You should see coreboot
+7. Connect serial: `picocom -b 115200 /dev/ttyACM0` (Pico) or `/dev/ttyUSB0` (FTDI/CP2102), then power on. You should see coreboot
    followed by `SeaBIOS (version rel-1.16.3)`. Press **ESC** for the boot menu.
 8. Install an OS:
    - **OpenWrt:** `sudo ./os/openwrt-usb.sh /dev/sdX` writes x86-64 OpenWrt with
