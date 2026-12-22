@@ -1,26 +1,32 @@
 # Bridge theme for MeshCentral
 
-Tested on MeshCentral 1.3.2, desktop Modern UI and login page, in light and dark mode.
+Tested on MeshCentral 1.3.2: desktop Modern UI and login page.
 
-1. Copy `meshcentral-web` into the folder that contains `node_modules` (for example `/opt/meshcentral/meshcentral-web`). If you already have that folder, merge into it: only `public/styles/custom.css`, `public/fonts/` and `public/images/logoback.png` are used.
-2. In `meshcentral-data/config.json`, set the Modern UI for the domain: `"domains": { "": { "siteStyle": 3 } }`.
+## Install
+
+1. Copy `meshcentral-web` into the folder that contains `node_modules` (for example `/opt/meshcentral/meshcentral-web`). If you already have that folder, merge into it. The theme only adds `public/styles/custom.css` and `public/fonts/`; if you already have a `custom.css`, back it up first.
+2. In `meshcentral-data/config.json`, add these to your domain, keeping your other settings:
+
+   ```json
+   "title": "Cheap Geeks Technology",
+   "siteStyle": 3,
+   "nightMode": 1,
+   "newAccounts": false
+   ```
+
 3. Restart MeshCentral, then hard-refresh the browser.
 
-## If clients sign in
+`nightMode: 1` gives everyone the dark version, with no per-person switch. `newAccounts: false` stops strangers creating accounts; you create each client's account yourself.
 
-Put a transparent PNG of your logo, light enough for a dark background, in `meshcentral-data`, then add to the same domain:
+## Logo
 
-```json
-"title": "Your business name",
-"titlePicture": "logo.png",
-"loginPicture": "logo.png",
-"nightMode": 1,
-"newAccounts": false
-```
+Leave your existing logo settings as they are. If you ever need to set it again, put a light, transparent PNG in `meshcentral-data` and add `"titlePicture": "logo.png"` (header) and `"loginPicture": "logo.png"` (login page). Each replaces the written name in that spot.
 
-`titlePicture` replaces the name in the header and `loginPicture` replaces it on the login page. `nightMode: 1` keeps everyone on the dark version, which a light logo needs. `newAccounts: false` stops strangers creating accounts; you then create each client's account yourself.
+If you have no logo and see MeshCentral's blue swirl behind the name, copy `optional/logoback.png` to `meshcentral-web/public/images/`. Do not do this if a file with that name is already there: it may be your logo.
 
-Clients also see "Add Device Group" and "MeshCmd" links by default. To hide them, edit the user in My Users and tick "No New Device Groups" and "No Tools", or run `meshctrl edituser --userid NAME --rights nonewgroups,notools`.
+## Client accounts
+
+Clients see "Add Device Group" and "MeshCmd" links by default. To hide them, edit the user in My Users and tick "No New Device Groups" and "No Tools", or run `meshctrl edituser --userid NAME --rights nonewgroups,notools`.
 
 ## Notes
 

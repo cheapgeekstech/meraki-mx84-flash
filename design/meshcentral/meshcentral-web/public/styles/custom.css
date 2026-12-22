@@ -219,7 +219,7 @@ html[data-bs-theme] :is(.table, .table td, .table th, .table tr) {
   color: var(--ink); border-color: var(--line) !important;
 }
 html[data-bs-theme] :is(.table thead, .table thead tr, .table thead th) { --bs-table-bg: transparent; background: var(--raised-glass) !important; color: var(--ink-muted) !important; font-weight: 500; }
-html[data-bs-theme] .table > tbody :is(tr, td) { background-color: transparent; }
+html[data-bs-theme] :is(.table, .table > tbody, .table > tbody > tr, .table > tbody > tr > td) { background-color: transparent; }
 html[data-bs-theme] :is(.style10, .style10s, .bar18) { background: transparent; color: var(--ink); }
 html[data-bs-theme] :is(#p13filetable, #p5filetable, #p3events, #p16events, #p3users) { background: var(--deck-glass); backdrop-filter: blur(18px); }
 html[data-bs-theme] .filelist:hover { background: var(--raised-glass); }
@@ -254,7 +254,7 @@ html[data-bs-theme] :is(.deviceNotifyDotSub, .deviceNotifySmallDotSub, .deviceNo
 /* Login: always night */
 body.login { background: var(--backdrop) !important; color: var(--ink); font-family: var(--font-body); }
 body.login #backgroundImage { display: none; }
-body.login #logincell > div:not([id]) { color: var(--ink) !important; font: 600 44px/1.05 var(--font-display) !important; text-shadow: none !important; }
+body.login #logincell > div:not([id]) { color: var(--ink) !important; font: 600 44px/1.05 var(--font-display) !important; text-shadow: none !important; padding-bottom: 24px !important; }
 body.login #loginPicture { max-width: min(420px, 86vw); max-height: 140px; margin-bottom: var(--space-4); }
 body.login #loginPicture:not([src]) { display: none; }
 body.login #logincell sup { color: var(--ink-muted); font: 500 15px/1 var(--font-body); }
