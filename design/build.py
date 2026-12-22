@@ -19,21 +19,42 @@ def ratio(a, b):
     return (a + .05) / (b + .05)
 
 
-SURFACES = ["hull", "deck", "deck-raised"]
-PAIRS = [(f, b, 4.5) for f in ["ink", "ink-muted", "beam", "comet", "nominal", "caution", "alert"] for b in SURFACES]
-PAIRS += [("line-strong", b, 3) for b in SURFACES]
-PAIRS += [("on-beam", "beam", 4.5), ("ink", "beam-dim", 4.5), ("beam", "beam-dim", 4.5)]
+TEXT = ["ink", "ink-muted", "beam", "comet", "nominal", "caution", "alert"]
+
+
+def over(top, base):
+    """Composite an rgba() token over a solid hex colour."""
+    r, g, b, a = (float(x) for x in top[5:-1].split(","))
+    under = [int(base[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(c * a + u * (1 - a)):02x}" for c, u in zip((r, g, b), under))
+
+
+def surfaces(c):
+    """Every ground text can land on, including glass over each part of the backdrop."""
+    out = {n: c[n] for n in ("hull", "deck", "deck-raised", "nebula-1", "nebula-2")}
+    for n in ("hull", "nebula-1", "nebula-2"):
+        glass = over(c["deck-glass"], c[n])
+        out[f"deck-glass over {n}"] = glass
+        out[f"raised-glass over {n}"] = over(c["raised-glass"], glass)
+        out[f"overlay-glass over {n}"] = over(c["overlay-glass"], c[n])
+    out["overlay-glass over black"] = over(c["overlay-glass"], "#000000")
+    return out
 
 
 def check():
-    bad = 0
+    bad = total = 0
     for theme in ("night", "day"):
-        for f, b, need in PAIRS:
-            r = ratio(COLORS[f][theme], COLORS[b][theme])
+        c = {n: v[theme] for n, v in COLORS.items()}
+        pairs = [(f, n, g, 4.5) for n, g in surfaces(c).items() for f in TEXT]
+        pairs += [("line-strong", n, g, 3) for n, g in surfaces(c).items()]
+        pairs += [(f, b, c[b], 4.5) for f, b in (("on-beam", "beam"), ("ink", "beam-dim"), ("beam", "beam-dim"))]
+        total += len(pairs)
+        for f, n, g, need in pairs:
+            r = ratio(c[f], g)
             if r < need:
                 bad += 1
-                print(f"FAIL {theme}: {f} on {b} is {r:.2f}, needs {need}")
-    print(f"{len(PAIRS) * 2 - bad} of {len(PAIRS) * 2} contrast pairs pass")
+                print(f"FAIL {theme}: {f} on {n} is {r:.2f}, needs {need}")
+    print(f"{total - bad} of {total} contrast pairs pass")
     return bad == 0
 
 
