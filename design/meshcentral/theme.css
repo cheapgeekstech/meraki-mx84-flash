@@ -202,3 +202,6 @@ body.login ::placeholder { color: var(--ink-muted); opacity: 1; }
 body.login a:is(:link, :visited) { color: var(--beam) !important; }
 body.login a:hover { color: var(--ink) !important; }
 body.login :is(a, input):focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
+
+/* Help requests and session lists are built with an inline light grey box. */
+html[data-bs-theme] .modal-body [style*="background-color:#CCC" i] { background-color: var(--hull) !important; border: 1px solid var(--line); }
